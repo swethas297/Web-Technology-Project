@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkyCast — Weather App</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+</head>
+<body class="theme-default">
+
+  <!-- Animated Background -->
+  <div class="bg-scene" id="bgScene">
+    <div class="bg-layer layer1"></div>
+    <div class="bg-layer layer2"></div>
+    <div class="particles" id="particles"></div>
+  </div>
+
+  <div class="app-wrapper">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-icon">🌤</span>
+        <span class="brand-name">SkyCast</span>
+      </div>
+      <div class="unit-toggle">
+        <button class="unit-btn active" id="celsiusBtn" onclick="setUnit('C')">°C</button>
+        <button class="unit-btn" id="fahrenheitBtn" onclick="setUnit('F')">°F</button>
+      </div>
+    </header>
+
+    <!-- SEARCH -->
+    <div class="search-section">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search city, e.g. Chennai, London..." autocomplete="off"/>
+        <button class="search-btn" id="searchBtn" onclick="searchWeather()">Search</button>
+        <button class="locate-btn" id="locateBtn" onclick="getLocation()" title="Use my location">📍</button>
+      </div>
+      <!-- Search History -->
+      <div class="search-history" id="searchHistory"></div>
+    </div>
+
+    <!-- ERROR MESSAGE -->
+    <div class="error-msg" id="errorMsg" style="display:none">
+      <span>⚠️</span> <span id="errorText">City not found. Please try again.</span>
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading" id="loading" style="display:none">
+      <div class="spinner"></div>
+      <p>Fetching weather data...</p>
+    </div>
+
+    <!-- WEATHER CONTENT -->
+    <div class="weather-content" id="weatherContent" style="display:none">
+
+      <!-- MAIN CARD -->
+      <div class="main-card">
+        <div class="location-row">
+          <div>
+            <h1 class="city-name" id="cityName">—</h1>
+            <p class="country-date" id="countryDate">—</p>
+          </div>
+          <div class="weather-icon-big" id="weatherIconBig">🌤</div>
+        </div>
+
+        <div class="temp-row">
+          <span class="temp-main" id="tempMain">—</span>
+          <div class="temp-side">
+            <p class="feels-like" id="feelsLike">Feels like —</p>
+            <p class="weather-desc" id="weatherDesc">—</p>
+          </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+          <div class="stat-item">
+            <span class="stat-icon">💧</span>
+            <span class="stat-val" id="humidity">—</span>
+            <span class="stat-label">Humidity</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icon">💨</span>
+            <span class="stat-val" id="windSpeed">—</span>
+            <span class="stat-label">Wind</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icon">👁</span>
+            <span class="stat-val" id="visibility">—</span>
+            <span class="stat-label">Visibility</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icon">🌡</span>
+            <span class="stat-val" id="pressure">—</span>
+            <span class="stat-label">Pressure</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUN TIMES -->
+      <div class="sun-card">
+        <div class="sun-item">
+          <span class="sun-icon">🌅</span>
+          <div>
+            <p class="sun-label">Sunrise</p>
+            <p class="sun-time" id="sunrise">—</p>
+          </div>
+        </div>
+        <div class="sun-divider"></div>
+        <div class="sun-item">
+          <span class="sun-icon">🌇</span>
+          <div>
+            <p class="sun-label">Sunset</p>
+            <p class="sun-time" id="sunset">—</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 DAY FORECAST -->
+      <div class="forecast-section">
+        <h2 class="section-title">5-Day Forecast</h2>
+        <div class="forecast-row" id="forecastRow">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- AIR QUALITY / EXTRA INFO -->
+      <div class="extra-section">
+        <h2 class="section-title">More Details</h2>
+        <div class="extra-grid">
+          <div class="extra-card">
+            <span class="extra-icon">🌧</span>
+            <span class="extra-label">Cloud Cover</span>
+            <span class="extra-val" id="cloudCover">—</span>
+          </div>
+          <div class="extra-card">
+            <span class="extra-icon">🌀</span>
+            <span class="extra-label">Wind Direction</span>
+            <span class="extra-val" id="windDir">—</span>
+          </div>
+          <div class="extra-card">
+            <span class="extra-icon">🌊</span>
+            <span class="extra-label">Sea Level</span>
+            <span class="extra-val" id="seaLevel">—</span>
+          </div>
+          <div class="extra-card">
+            <span class="extra-icon">🕐</span>
+            <span class="extra-label">Local Time</span>
+            <span class="extra-val" id="localTime">—</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end weather-content -->
+
+    <!-- WELCOME STATE -->
+    <div class="welcome-state" id="welcomeState">
+      <div class="welcome-icon">🌍</div>
+      <h2>Check the Weather Anywhere</h2>
+      <p>Search for any city or use your current location to get live weather data, forecasts, and more.</p>
+    </div>
+
+  </div><!-- end app-wrapper -->
+
+  <script src="script.js"></script>
+</body>
+</html>
